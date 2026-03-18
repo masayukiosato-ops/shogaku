@@ -1,1 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI チャットボット</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #2a2a3a;
+      --accent: #4f8cff;
+      --accent2: #a259ff;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* 背景グリッド */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,140,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,140,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    /* グロー */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(79,140,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: inline-block;
+      border: 1px solid rgba(79,140,255,0.3);
+      padding: 4px 14px;
+      border-radius: 100px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    p.desc {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    .btn-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 36px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Noto Sans JP', sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      min-width: 280px;
+      justify-content: center;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .btn:hover::before { opacity: 1; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 0 32px rgba(79,140,255,0.35), 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 48px rgba(79,140,255,0.5), 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(79,140,255,0.2), 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    .icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .card {
+      margin-top: 3rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.8;
+      text-align: left;
+      max-width: 380px;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+
+    .card span { color: var(--accent); }
+
+    footer {
+      position: fixed;
+      bottom: 1.5rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="badge">✦ AI Assistant</div>
+    <h1>チャットボットへ<br>ようこそ</h1>
+    <p class="desc">ボタンをクリックすると<br>別ウィンドウでチャットが開きます。</p>
+
+    <div class="btn-wrap">
+      <!-- メインボタン：別タブで開く -->
+      <a class="btn btn-primary"
+         href="https://gemini.google.com/gem/1OtL_R_E23VkkL-gE3J7OzQwinEoks5gu?usp=sharing"
+         target="_blank"
+         rel="noopener noreferrer">
+        <span class="icon">💬</span>
+        チャットボットを開く
+      </a>
+
+      <!-- サブボタン：ポップアップで開く -->
+      <button class="btn btn-secondary"
+              onclick="window.open('https://gemini.google.com/gem/1OtL_R_E23VkkL-gE3J7OzQwinEoks5gu?usp=sharing','chatbot','width=520,height=760,left=200,top=100')">
+        <span class="icon">🪟</span>
+        ポップアップで開く
+      </button>
+    </div>
+
+    <div class="card">
+      <span>// 使い方</span><br>
+      「チャットボットを開く」→ 別タブ<br>
+      「ポップアップで開く」→ 小窓表示<br><br>
+      <span>// 注意</span><br>
+      Googleアカウントへの<br>ログインが必要です。
+    </div>
+  </div>
+
+  <footer>Powered by Gemini &nbsp;·&nbsp; index.html</footer>
+
+</body>
+</html>
